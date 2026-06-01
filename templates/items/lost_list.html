@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Lost Items — Lost & Found Portal{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/items.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="list-page-header">
+  <div class="container">
+    <h1>😔 Lost Items</h1>
+    <p>Browse items that people have lost. Think you found one? Contact the owner!</p>
+  </div>
+</div>
+
+<div class="page-wrap" style="padding-top:0;">
+  <div class="container">
+
+    <!-- Search bar -->
+    <form method="get" class="search-bar">
+      <input type="text" name="q" value="{{ query|default:'' }}" placeholder="Search by title, category, location…">
+      <button type="submit" class="btn btn-primary">Search</button>
+      {% if query %}<a href="{% url 'lost_list' %}" class="btn btn-outline">Clear</a>{% endif %}
+    </form>
+
+    <!-- Category filters -->
+    <div class="filter-tabs">
+      <a href="{% url 'lost_list' %}{% if query %}?q={{ query }}{% endif %}" class="filter-tab {% if not category %}active{% endif %}">All</a>
+      <a href="?category=electronics{% if query %}&q={{ query }}{% endif %}" class="filter-tab {% if category == 'electronics' %}active{% endif %}">📱 Electronics</a>
+      <a href="?category=clothing{% if query %}&q={{ query }}{% endif %}" class="filter-tab {% if category == 'clothing' %}active{% endif %}">👕 Clothing</a>
+      <a href="?category=documents{% if query %}&q={{ query }}{% endif %}" class="filter-tab {% if category == 'documents' %}active{% endif %}">📄 Documents</a>
+      <a href="?category=keys{% if query %}&q={{ query }}{% endif %}" class="filter-tab {% if category == 'keys' %}active{% endif %}">🔑 Keys</a>
+      <a href="?category=bag{% if query %}&q={{ query }}{% endif %}" class="filter-tab {% if category == 'bag' %}active{% endif %}">👜 Bags</a>
+      <a href="?category=other{% if query %}&q={{ query }}{% endif %}" class="filter-tab {% if category == 'other' %}active{% endif %}">📦 Other</a>
+    </div>
+
+    <!-- Results count -->
+    <p style="font-size:0.85rem;color:var(--gray-600);margin-bottom:1.25rem;">
+      {% if query %}Search results for "<strong>{{ query }}</strong>" · {% endif %}
+      <strong>{{ items.count }}</strong> item{{ items.count|pluralize }} found
+    </p>
+
+    <!-- Grid -->
+    {% if items %}
+      <div class="items-grid">
+        {% for item in items %}
+          <a href="{% url 'item_detail' item.pk %}" class="item-card">
+            <div class="item-card-img">
+              {% if item.photo %}<img src="{{ item.photo.url }}" alt="{{ item.title }}">
+              {% else %}📦{% endif %}
+            </div>
+            <div class="item-card-body">
+              <div><span class="badge badge-lost">Lost</span></div>
+              <div class="item-card-title">{{ item.title }}</div>
+              <div class="item-card-meta">📍 {{ item.location }}</div>
+              <div class="item-card-meta">🗓 {{ item.date_occurred }}</div>
+            </div>
+            <div class="item-card-footer">
+              <span style="font-size:0.78rem;color:var(--gray-600);">by {{ item.reported_by.username }}</span>
+              <span style="font-size:0.78rem;color:var(--red);font-weight:600;">View →</span>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">🔍</div>
+        <h3>No lost items found</h3>
+        <p>{% if query %}Try a different search term{% else %}Be the first to report a lost item{% endif %}</p>
+        <a href="{% url 'report_item' %}" class="btn btn-primary" style="margin-top:1rem;">+ Report Lost Item</a>
+      </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}

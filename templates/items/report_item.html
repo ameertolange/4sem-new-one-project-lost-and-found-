@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Report Item — Lost & Found Portal{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/items.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+  <div class="container">
+    <div class="form-card">
+      <h2>📋 Report an Item</h2>
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-group">
+          <label for="id_status">What are you reporting?</label>
+          <select name="status" id="id_status" required>
+            <option value="">-- Select --</option>
+            <option value="LOST" {% if request.GET.status == 'LOST' %}selected{% endif %}>😔 I lost an item</option>
+            <option value="FOUND" {% if request.GET.status == 'FOUND' %}selected{% endif %}>✅ I found an item</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="id_title">Item Title *</label>
+          <input type="text" name="title" id="id_title" placeholder="e.g. Blue iPhone 14, Black Wallet" required>
+        </div>
+        <div class="form-group">
+          <label for="id_category">Category *</label>
+          <select name="category" id="id_category" required>
+            <option value="">-- Select Category --</option>
+            <option value="electronics">📱 Electronics</option>
+            <option value="clothing">👕 Clothing</option>
+            <option value="documents">📄 Documents</option>
+            <option value="keys">🔑 Keys</option>
+            <option value="bag">👜 Bag / Wallet</option>
+            <option value="other">📦 Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="id_location">Location *</label>
+          <input type="text" name="location" id="id_location" placeholder="e.g. Library, Block B, Canteen" required>
+        </div>
+        <div class="form-group">
+          <label for="id_date_occurred">Date *</label>
+          <input type="date" name="date_occurred" id="id_date_occurred" required>
+        </div>
+        <div class="form-group">
+          <label for="id_description">Description *</label>
+          <textarea name="description" id="id_description" placeholder="Describe the item — color, brand, any identifying features…" required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="id_photo">Photo (optional)</label>
+          <input type="file" name="photo" id="id_photo" accept="image/*">
+        </div>
+
+        {% if form.errors %}
+          <div class="alert alert-error">Please fix the errors below and try again.</div>
+        {% endif %}
+
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:0.75rem;">Submit Report</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

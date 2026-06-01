@@ -1,0 +1,59 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Lost & Found Portal{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a href="{% url 'home' %}" class="navbar-brand">Lost<span>&</span>Found</a>
+    <ul class="navbar-links">
+      <li><a href="{% url 'lost_list' %}">Lost Items</a></li>
+      <li><a href="{% url 'found_list' %}">Found Items</a></li>
+      {% if user.is_authenticated %}
+      <li><a href="{% url 'inbox' %}">📬 Inbox</a></li>
+      <li><a href="{% url 'my_items' %}">My Items</a></li>
+      <li><a href="{% url 'report_item' %}" class="btn-nav">+ Report Item</a></li>
+      <li>
+        <form method="post" action="{% url 'logout' %}" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-ghost" style="cursor:pointer;">Logout</button>
+        </form>
+      </li>
+      {% else %}
+      <li><a href="{% url 'login' %}">Login</a></li>
+      <li><a href="{% url 'register' %}" class="btn-nav">Sign Up</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+
+  <!-- Flash messages -->
+  {% if messages %}
+    {% if request.resolver_match.url_name != 'conversation_detail' %}
+    <div class="container" style="padding-top:1rem;">
+      {% for message in messages %}
+      <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endif %}
+
+  <!-- Page content -->
+  {% block content %}{% endblock %}
+
+  <footer>
+    <p>© 2025 <span>Lost&Found</span> Portal · Built with Django</p>
+  </footer>
+
+  {% block extra_js %}{% endblock %}
+</body>
+
+</html>

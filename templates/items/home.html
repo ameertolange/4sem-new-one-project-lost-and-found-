@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Lost & Found Portal — Home{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/items.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<section class="hero">
+  <div class="container hero-content">
+    <h1>Lost something? <em>Found</em> something?<br>We connect people.</h1>
+    <p>Report a lost or found item and help reunite belongings with their rightful owners.</p>
+    <div class="hero-actions">
+      <a href="{% url 'report_item' %}?status=LOST" class="btn btn-primary">📋 Report Lost Item</a>
+      <a href="{% url 'report_item' %}?status=FOUND" class="btn-hero-outline">🔍 Report Found Item</a>
+    </div>
+  </div>
+</section>
+
+<!-- Stats bar -->
+<div class="stats-bar">
+  <div class="container">
+    <div class="stat-item">
+      <div class="stat-num">{{ lost_count }}</div>
+      <div class="stat-label">Items Lost</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">{{ found_count }}</div>
+      <div class="stat-label">Items Found</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">{{ resolved_count }}</div>
+      <div class="stat-label">Reunited</div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent items -->
+<div class="page-wrap">
+  <div class="container">
+    <div class="home-sections">
+
+      <!-- Lost Items column -->
+      <div>
+        <div class="section-header">
+          <h2 class="section-title">Recent Lost</h2>
+          <a href="{% url 'lost_list' %}" class="btn btn-ghost btn-sm">View all →</a>
+        </div>
+        {% if lost_items %}
+          <div style="display:flex; flex-direction:column; gap:0.75rem;">
+            {% for item in lost_items %}
+              <a href="{% url 'item_detail' item.pk %}" class="item-card" style="flex-direction:row; align-items:center;">
+                <div class="item-card-img" style="width:70px;height:70px;flex-shrink:0;border-radius:8px;font-size:1.5rem;">
+                  {% if item.photo %}<img src="{{ item.photo.url }}" alt="{{ item.title }}">{% else %}📦{% endif %}
+                </div>
+                <div class="item-card-body" style="padding:0.75rem;">
+                  <div class="item-card-title">{{ item.title }}</div>
+                  <div class="item-card-meta">📍 {{ item.location }} · {{ item.date_occurred }}</div>
+                </div>
+                <div style="padding:0.75rem;flex-shrink:0;"><span class="badge badge-lost">Lost</span></div>
+              </a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty-state" style="padding:2rem;">
+            <div class="empty-icon">🔍</div>
+            <h3>No lost items yet</h3>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Found Items column -->
+      <div>
+        <div class="section-header">
+          <h2 class="section-title">Recent Found</h2>
+          <a href="{% url 'found_list' %}" class="btn btn-ghost btn-sm">View all →</a>
+        </div>
+        {% if found_items %}
+          <div style="display:flex; flex-direction:column; gap:0.75rem;">
+            {% for item in found_items %}
+              <a href="{% url 'item_detail' item.pk %}" class="item-card" style="flex-direction:row; align-items:center;">
+                <div class="item-card-img" style="width:70px;height:70px;flex-shrink:0;border-radius:8px;font-size:1.5rem;">
+                  {% if item.photo %}<img src="{{ item.photo.url }}" alt="{{ item.title }}">{% else %}📦{% endif %}
+                </div>
+                <div class="item-card-body" style="padding:0.75rem;">
+                  <div class="item-card-title">{{ item.title }}</div>
+                  <div class="item-card-meta">📍 {{ item.location }} · {{ item.date_occurred }}</div>
+                </div>
+                <div style="padding:0.75rem;flex-shrink:0;"><span class="badge badge-found">Found</span></div>
+              </a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty-state" style="padding:2rem;">
+            <div class="empty-icon">✅</div>
+            <h3>No found items yet</h3>
+          </div>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
